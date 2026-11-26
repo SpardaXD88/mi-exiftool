@@ -1,0 +1,36 @@
+name: Compilar ExifTool para Windows
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build-exe:
+    runs-on: windows-latest
+
+    steps:
+      - name: Clonar repositorio oficial de ExifTool
+        uses: actions/checkout@v4
+        with:
+          repository: exiftool/exiftool
+          path: exiftool-src
+
+      - name: Instalar Strawberry Perl
+        uses: shogo82148/actions-setup-perl@v1
+        with:
+          perl-version: '5.38'
+          distribution: strawberry
+
+      - name: Instalar PAR::Packer
+        run: cpanm --notest PAR::Packer
+
+      - name: Empaquetar exiftool.exe
+        working-directory: ./exiftool-src
+        run: |
+          mkdir ..\salida
+          pp -I lib -o ..\salida\exiftool.exe exiftool
+
+      - name: Subir exiftool.exe como Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: exiftool-windows-x64
+          path: ./salida/exiftool.exe
